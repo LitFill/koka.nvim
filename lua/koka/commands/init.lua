@@ -315,13 +315,14 @@ function M.set_config(key, raw)
 
   local parts = vim.split(key, '.', { plain = true })
   local def = defaults
-  for _, part in ipairs(parts) do
+  for i, part in ipairs(parts) do
     def = def[part]
     if def == nil then
       koka_ui.notify(string.format('set: unknown setting: %s', key), vim.log.levels.ERROR)
       return
     end
-    if type(def) ~= 'table' then
+    -- Only intermediate segments must be tables; the leaf holds the value.
+    if i < #parts and type(def) ~= 'table' then
       koka_ui.notify(string.format('set: unknown setting: %s', key), vim.log.levels.ERROR)
       return
     end
@@ -344,7 +345,7 @@ function M.set_config(key, raw)
       koka_ui.notify('set: expected a number', vim.log.levels.ERROR)
       return
     end
-  elseif kind == 'function' then
+  elseif kind == 'function' or kind == 'table' then
     koka_ui.notify(string.format('set: %s is not settable from the command', key), vim.log.levels.WARN)
     return
   else
